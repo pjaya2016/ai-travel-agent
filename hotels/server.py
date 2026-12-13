@@ -77,7 +77,3 @@ async def search_hotels(
     if not hotels:
         raise ToolError("No rooms available for those dates. Try other dates or a nearby city.")
     return hotels
-
-
-if __name__ == "__main__":
-    mcp.run(transport="http", port=8002)

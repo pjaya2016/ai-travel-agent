@@ -51,7 +51,3 @@ async def search_flights(
 
     cheapest = sorted(offers, key=lambda o: float(o["total_amount"]))[:max_results]
     return [summarize_offer(o) for o in cheapest]
-
-
-if __name__ == "__main__":
-    mcp.run(transport="http", port=8001)
