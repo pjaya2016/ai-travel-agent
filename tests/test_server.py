@@ -27,6 +27,24 @@ class CombinedServerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(combined), {"search_flights", "search_hotels"})
         self.assertEqual(combined, original)
 
+        flights = combined["search_flights"]["properties"]
+        hotels = combined["search_hotels"]["properties"]
+        date_schema = {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$", "description": "Date as YYYY-MM-DD"}
+        airport_schema = {"type": "string", "pattern": "^[A-Z]{3}$", "description": "3-letter IATA airport code, e.g. LHR"}
+        self.assertEqual(flights["origin"], airport_schema)
+        self.assertEqual(flights["destination"], airport_schema)
+        self.assertEqual(flights["departure_date"], date_schema)
+        self.assertEqual(flights["return_date"], {"anyOf": [date_schema, {"type": "null"}], "default": None})
+        self.assertEqual(hotels["checkin"], date_schema)
+        self.assertEqual(hotels["checkout"], date_schema)
+        self.assertEqual(hotels["country_code"], {
+            "type": "string", "pattern": "^[A-Z]{2}$", "description": "2-letter ISO country code, e.g. JP"
+        })
+        self.assertEqual(hotels["currency"], {
+            "type": "string", "pattern": "^[A-Z]{3}$", "description": "3-letter currency code, e.g. USD",
+            "default": "USD",
+        })
+
     async def test_dispatches_both_tools(self):
         offers = [{"total_amount": "200"}, {"total_amount": "100"}]
         hotel = {"name": "Example Hotel"}

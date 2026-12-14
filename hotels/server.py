@@ -7,6 +7,7 @@ from fastmcp.exceptions import ToolError
 from pydantic import Field
 
 from hotels.liteapi_client import LiteAPIError, pick_cheapest, search_rates
+from models.inputs import CountryCode, Currency, Date
 
 mcp = FastMCP(
     name="Hotels",
@@ -15,10 +16,6 @@ mcp = FastMCP(
         "Always tell the user whether a room is refundable and its cancellation rules."
     ),
 )
-
-Date = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$", description="Date as YYYY-MM-DD")]
-CountryCode = Annotated[str, Field(pattern=r"^[A-Z]{2}$", description="2-letter ISO country code, e.g. JP")]
-Currency = Annotated[str, Field(pattern=r"^[A-Z]{3}$", description="3-letter currency code, e.g. USD")]
 
 MAX_NIGHTS = 30
 

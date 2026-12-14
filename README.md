@@ -16,6 +16,9 @@ python -m server
 Connect your MCP client to `http://127.0.0.1:8001/mcp`. The server exposes
 `search_flights` and `search_hotels`.
 
+The provider clients share HTTP request handling in `shared_http.py`. Reusable
+MCP input types are defined in `models/inputs.py`.
+
 The standalone servers remain available with `python -m flights.server` on
 port 8001 and `python -m hotels.server` on port 8002. The combined server and
 standalone flight server cannot run at the same time because they use the same

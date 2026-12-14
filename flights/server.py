@@ -6,6 +6,7 @@ from fastmcp.exceptions import ToolError
 from pydantic import Field
 
 from flights.duffel_client import search_offers, summarize_offer
+from models.inputs import Airport, Date
 
 mcp = FastMCP(
     name="Flights",
@@ -14,11 +15,6 @@ mcp = FastMCP(
         "Always tell the user the refund and change rules before they choose."
     ),
 )
-
-# Reusable input types: a rule + a description the AI reads
-Airport = Annotated[str, Field(pattern=r"^[A-Z]{3}$", description="3-letter IATA airport code, e.g. LHR")]
-Date = Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$", description="Date as YYYY-MM-DD")]
-
 
 @mcp.tool
 async def search_flights(

@@ -1,8 +1,9 @@
 from datetime import date
 import os
 
-import httpx
 from dotenv import load_dotenv
+
+from shared_http import post_json
 
 load_dotenv()
 
@@ -53,9 +54,9 @@ async def search_rates(
     if refundable_only:
         body["refundableRatesOnly"] = True
 
-    async with httpx.AsyncClient(timeout=40) as client:
-        response = await client.post(f"{BASE_URL}/hotels/rates", headers=HEADERS, json=body)
-    response.raise_for_status()
+    response = await post_json(
+        f"{BASE_URL}/hotels/rates", headers=HEADERS, body=body, timeout=40
+    )
 
     result = response.json()
     error = result.get("error")

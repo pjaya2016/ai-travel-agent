@@ -1,8 +1,10 @@
 import os
 
-import httpx
 from dotenv import load_dotenv
 import re
+
+from shared_http import post_json
+
 load_dotenv()
 
 TOKEN = os.getenv("DUFFEL_ACCESS_TOKEN")
@@ -39,14 +41,13 @@ async def search_offers(
         }
     }
 
-    async with httpx.AsyncClient(timeout=60) as client:
-        response = await client.post(
-            f"{BASE_URL}/air/offer_requests",
-            params={"return_offers": "true"},
-            headers=HEADERS,
-            json=body,
-        )
-    response.raise_for_status()
+    response = await post_json(
+        f"{BASE_URL}/air/offer_requests",
+        params={"return_offers": "true"},
+        headers=HEADERS,
+        body=body,
+        timeout=60,
+    )
     return response.json()["data"]["offers"]
 
 def _condition(cond: dict | None) -> dict:
