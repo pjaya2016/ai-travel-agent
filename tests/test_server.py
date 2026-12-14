@@ -2,6 +2,7 @@ import os
 import unittest
 from unittest.mock import AsyncMock, patch
 
+import httpx
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
@@ -15,6 +16,49 @@ with patch.dict(
 
 
 class CombinedServerTests(unittest.IsolatedAsyncioTestCase):
+    async def test_trip_prompt_is_discoverable_and_accepts_a_request(self):
+        async with Client(mcp) as client:
+            prompts = {prompt.name: prompt for prompt in await client.list_prompts()}
+            result = await client.get_prompt("plan_trip", {"trip_request": "Hotels in Tokyo"})
+            without_request = await client.get_prompt("plan_trip")
+
+        self.assertIn("plan_trip", prompts)
+        text = result.messages[0].content.text
+        self.assertIn("Hotels in Tokyo", text)
+        self.assertIn("search_flights and/or search_hotels only as requested", text)
+        self.assertIn("sandbox/test offers", text)
+        self.assertIn("cannot make bookings", text)
+        self.assertIn("ask the user what they need", without_request.messages[0].content.text)
+
+    async def test_http_overview_and_mcp_endpoint(self):
+        app = mcp.http_app()
+        async with app.lifespan(app):
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://localhost"
+            ) as client:
+                page = await client.get("/")
+                response = await client.post(
+                    "/mcp",
+                    headers={"Accept": "application/json, text/event-stream"},
+                    json={
+                        "jsonrpc": "2.0",
+                        "id": 1,
+                        "method": "initialize",
+                        "params": {
+                            "protocolVersion": "2025-03-26",
+                            "capabilities": {},
+                            "clientInfo": {"name": "test", "version": "1.0"},
+                        },
+                    },
+                )
+
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("text/html", page.headers["content-type"])
+        for expected in ("search_flights", "search_hotels", "plan_trip", "/mcp", "sandbox"):
+            self.assertIn(expected, page.text)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('"serverInfo"', response.text)
+
     async def test_discovers_original_tools_and_schemas(self):
         async with Client(mcp) as client:
             combined = {tool.name: tool.input_schema for tool in await client.list_tools()}

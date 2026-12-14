@@ -14,7 +14,14 @@ python -m server
 ```
 
 Connect your MCP client to `http://127.0.0.1:8001/mcp`. The server exposes
-`search_flights` and `search_hotels`.
+`search_flights` and `search_hotels`. Open `http://127.0.0.1:8001/` in a
+browser for an overview of the server.
+
+The combined server also exposes the `plan_trip` MCP prompt. Select it in an
+MCP client and optionally provide `trip_request` (for example, "Hotels in
+Tokyo"). It guides the agent to ask for missing details and search flights,
+hotels, or both as requested. Results use test/sandbox credentials; the server
+does not make bookings. Prompt definitions are kept in `prompts.py`.
 
 The provider clients share HTTP request handling in `shared_http.py`. Reusable
 MCP input types are defined in `models/inputs.py`.

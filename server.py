@@ -2,6 +2,8 @@ from fastmcp import FastMCP
 
 from flights.server import mcp as flights_mcp
 from hotels.server import mcp as hotels_mcp
+from prompts import plan_trip
+from travel_content import overview
 
 mcp = FastMCP(
     name="Travel",
@@ -14,6 +16,8 @@ mcp = FastMCP(
 )
 mcp.mount(flights_mcp)
 mcp.mount(hotels_mcp)
+mcp.prompt(plan_trip)
+mcp.custom_route("/", methods=["GET"])(overview)
 
 
 if __name__ == "__main__":
