@@ -145,7 +145,11 @@ class CombinedServerTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(page.status_code, 200)
         self.assertIn("text/html", page.headers["content-type"])
-        for expected in ("search_flights", "search_hotels", "plan_trip", "/mcp", "sandbox"):
+        for expected in (
+            "search_flights", "search_hotels", "plan_trip", "/mcp", "sandbox",
+            "How a Request Flows", "How it is built", "FastMCP", "Pydantic",
+            "HTTPX", "Duffel", "LiteAPI", 'data-scenario="deny"',
+        ):
             self.assertIn(expected, page.text)
         self.assertEqual(response.status_code, 200)
         self.assertIn('"serverInfo"', response.text)

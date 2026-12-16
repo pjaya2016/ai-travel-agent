@@ -18,6 +18,9 @@ python -m server
 Connect your MCP client to `http://127.0.0.1:8001/mcp`. The server exposes
 `search_flights` and `search_hotels`. Open `http://127.0.0.1:8001/` in a
 browser for an overview of the server.
+The overview includes an interactive architecture and request-flow diagram.
+Its 3D view loads Three.js from jsDelivr; a text walkthrough remains available
+if the library or WebGL cannot load, or if JavaScript is disabled.
 
 The combined server requires an Auth0 access token for every HTTP request to
 `/mcp`, including local requests. Send it as `Authorization: Bearer <token>`.
