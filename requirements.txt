@@ -1,4 +1,5 @@
 fastmcp
 httpx
 pydantic
+PyJWT[crypto]
 python-dotenv
